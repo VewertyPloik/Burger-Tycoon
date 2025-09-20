@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Tycoon Grid</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f7f3e9;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { margin: 10px; }
+  #money { font-size: 20px; margin: 10px 0 20px; }
+
+  #topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 500px;
+    margin: 0 auto 20px;
+  }
+  #settingsBtn {
+    padding: 5px 10px;
+    border: none;
+    background: #666;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .cell {
+    background: #fff;
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .cell.filled { border-style: solid; }
+  
+  .burger-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ingredient {
+    width: 60px;
+    height: 10px;
+    border-radius: 3px;
+    margin: 1px 0;
+  }
+  .bun { background: #d2a679; }
+  .meat { background: #6b4c3b; }
+  .cheese { background: #ffd633; }
+  .tomato { background: #ff4c4c; }
+  .lettuce { background: #7CFC00; }
+  .pickle { background: #2e8b57; }
+  
+  .progress {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    right: 5px;
+    height: 12px;
+    background: #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: #ff9933;
+    width: 0%;
+  }
+  .time-left {
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    font-size: 12px;
+  }
+
+  /* Popup */
+  .popup {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+  }
+  .popupContent {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    max-height: 80vh;
+    overflow-y: auto;
+    width: 300px;
+    text-align: center;
+  }
+  .burger-option {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin: 10px 0;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .burger-option:hover {
+    background: #f0f0f0;
+  }
+  button {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: none;
+    background: #ff9933;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <h1>🍔 Burger Tycoon</h1>
+  <div id="topBar">
+    <div id="money">$100</div>
+    <button id="settingsBtn" onclick="openSettings()">⚙️ Settings</button>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <!-- Burger Selection Popup -->
+  <div class="popup" id="popup">
+    <div class="popupContent">
+      <h2>Select a Burger</h2>
+      <div id="burgerOptions"></div>
+      <button onclick="closePopup()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Settings Popup -->
+  <div class="popup" id="settingsPopup">
+    <div class="popupContent">
+      <h2>Settings</h2>
+      <button onclick="resetProgress()">Reset Progress</button>
+      <div style="margin-top:15px;">
+        <input type="text" id="codeInput" placeholder="Enter code">
+        <button onclick="submitCode()">Submit</button>
+      </div>
+      <br>
+      <button onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+
+<script>
+const burgers = [
+  {name:"Burger", price:100, reward:250, time:10, ingredients:["bun","meat","bun"]},
+  {name:"Cheeseburger", price:1000, reward:5000, time:30, ingredients:["bun","cheese","meat","bun"]},
+  {name:"Classic Burger", price:25000, reward:100000, time:60, ingredients:["bun","tomato","cheese","meat","lettuce","bun"]},
+  {name:"Double Burger", price:500000, reward:2000000, time:60, ingredients:["bun","meat","meat","bun"]},
+  {name:"Double Cheeseburger", price:10000000, reward:50000000, time:90, ingredients:["bun","cheese","meat","cheese","meat","bun"]},
+  {name:"Advanced Burger", price:250000000, reward:1000000000, time:120, ingredients:["bun","tomato","pickle","meat","cheese","lettuce","bun"]},
+  {name:"Triple Burger", price:5000000000, reward:25000000000, time:180, ingredients:["bun","meat","meat","meat","bun"]},
+  {name:"Triple Cheeseburger", price:100000000000, reward:500000000000, time:240, ingredients:["bun","cheese","meat","cheese","meat","cheese","meat","bun"]},
+  {name:"No Top Bun", price:1000000000000, reward:3000000000000, time:300, ingredients:["cheese","meat","bun"]}
+];
+
+let money = Number(localStorage.getItem("burgerMoney")) || 100;
+let gridData = JSON.parse(localStorage.getItem("burgerGrid")) || Array(9).fill(null);
+let currentCell = null;
+
+function save() {
+  localStorage.setItem("burgerMoney", money);
+  localStorage.setItem("burgerGrid", JSON.stringify(gridData));
+}
+
+function formatMoney(n) {
+  if (n < 1000) return "$" + n;
+  if (n < 1_000_000) return "$" + (n/1000).toFixed(1).replace(/\.0$/,"") + "K";
+  if (n < 1_000_000_000) return "$" + (n/1_000_000).toFixed(1).replace(/\.0$/,"") + "M";
+  if (n < 1_000_000_000_000) return "$" + (n/1_000_000_000).toFixed(1).replace(/\.0$/,"") + "B";
+  if (n < 1_000_000_000_000_000) return "$" + (n/1_000_000_000_000).toFixed(1).replace(/\.0$/,"") + "T";
+  return "$" + (n/1_000_000_000_000_000).toFixed(1).replace(/\.0$/,"") + "QD";
+}
+
+function updateMoney() {
+  document.getElementById("money").innerText = formatMoney(money);
+  save();
+}
+
+function createIngredient(ing) {
+  const div = document.createElement("div");
+  div.className = "ingredient " + ing;
+  return div;
+}
+
+function renderGrid() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  gridData.forEach((cell, i) => {
+    const div = document.createElement("div");
+    div.className = "cell" + (cell ? " filled" : "");
+    if (!cell) {
+      div.innerText = "+";
+      div.onclick = () => { openPopup(i); };
+    } else {
+      const vis = document.createElement("div");
+      vis.className = "burger-visual";
+      cell.ingredients.forEach(ing => vis.appendChild(createIngredient(ing)));
+      div.appendChild(vis);
+
+      const timeLabel = document.createElement("div");
+      timeLabel.className = "time-left";
+      timeLabel.innerText = cell.remaining + "s";
+      div.appendChild(timeLabel);
+
+      const prog = document.createElement("div");
+      prog.className = "progress";
+      const bar = document.createElement("div");
+      bar.className = "progress-bar";
+      bar.style.width = ((cell.time - cell.remaining) / cell.time * 100) + "%";
+      prog.appendChild(bar);
+      div.appendChild(prog);
+    }
+    grid.appendChild(div);
+  });
+}
+
+function tick() {
+  gridData.forEach((cell, i) => {
+    if (cell) {
+      cell.remaining--;
+      if (cell.remaining <= 0) {
+        money += cell.reward;
+        updateMoney();
+        gridData[i] = null; // burger disappears
+      }
+    }
+  });
+  renderGrid();
+}
+
+function openPopup(i) {
+  currentCell = i;
+  const options = document.getElementById("burgerOptions");
+  options.innerHTML = "";
+  burgers.forEach(b => {
+    const opt = document.createElement("div");
+    opt.className = "burger-option";
+    opt.innerHTML = `<b>${b.name}</b><br>Cost: ${formatMoney(b.price)}<br>Reward: ${formatMoney(b.reward)}<br>Time: ${b.time}s`;
+    opt.onclick = () => { buyBurger(i, b); };
+    options.appendChild(opt);
+  });
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+function buyBurger(i, b) {
+  if (money >= b.price) {
+    money -= b.price;
+    updateMoney();
+    gridData[i] = { ...b, remaining: b.time };
+    closePopup();
+    renderGrid();
+  } else {
+    alert("Not enough money!");
+  }
+}
+
+function openSettings() {
+  document.getElementById("settingsPopup").style.display = "flex";
+}
+function closeSettings() {
+  document.getElementById("settingsPopup").style.display = "none";
+}
+function resetProgress() {
+  if (confirm("Are you sure you want to reset progress?")) {
+    money = 100;
+    gridData = Array(9).fill(null);
+    updateMoney();
+    renderGrid();
+    closeSettings();
+  }
+}
+function submitCode() {
+  const code = document.getElementById("codeInput").value;
+  if (code === "5933") {
+    money += 1_000_000_000_000_000; // 1 Quadrillion
+    updateMoney();
+    alert("Code accepted! You got $1QD!");
+  } else {
+    alert("Invalid code!");
+  }
+  document.getElementById("codeInput").value = "";
+}
+
+setInterval(tick, 1000);
+updateMoney();
+renderGrid();
+</script>
+</body>
+</html>
