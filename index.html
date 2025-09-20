@@ -1,315 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Burger Tycoon Grid</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Burger Tycoon</title>
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f7f3e9;
-    margin: 0;
-    padding: 20px;
-    text-align: center;
-  }
-  h1 { margin: 10px; }
-  #money { font-size: 20px; margin: 10px 0 20px; }
-
-  #topBar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 500px;
-    margin: 0 auto 20px;
-  }
-  #settingsBtn {
-    padding: 5px 10px;
-    border: none;
-    background: #666;
-    color: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    max-width: 500px;
-    margin: 0 auto;
-  }
-  .cell {
-    background: #fff;
-    border: 2px dashed #ccc;
-    border-radius: 10px;
-    height: 150px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    position: relative;
-  }
-  .cell.filled { border-style: solid; }
-  
-  .burger-visual {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .ingredient {
-    width: 60px;
-    height: 10px;
-    border-radius: 3px;
-    margin: 1px 0;
-  }
-  .bun { background: #d2a679; }
-  .meat { background: #6b4c3b; }
-  .cheese { background: #ffd633; }
-  .tomato { background: #ff4c4c; }
-  .lettuce { background: #7CFC00; }
-  .pickle { background: #2e8b57; }
-  
-  .progress {
-    position: absolute;
-    bottom: 5px;
-    left: 5px;
-    right: 5px;
-    height: 12px;
-    background: #ddd;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .progress-bar {
-    height: 100%;
-    background: #ff9933;
-    width: 0%;
-  }
-  .time-left {
-    position: absolute;
-    bottom: 22px;
-    left: 0;
-    right: 0;
-    font-size: 12px;
-  }
-
-  /* Popup */
-  .popup {
-    position: fixed;
-    top:0; left:0; right:0; bottom:0;
-    background: rgba(0,0,0,0.6);
-    display: none;
-    justify-content: center;
-    align-items: center;
-  }
-  .popupContent {
-    background: #fff;
-    padding: 20px;
-    border-radius: 12px;
-    max-height: 80vh;
-    overflow-y: auto;
-    width: 300px;
-    text-align: center;
-  }
-  .burger-option {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    margin: 10px 0;
-    padding: 10px;
-    cursor: pointer;
-  }
-  .burger-option:hover {
-    background: #f0f0f0;
-  }
-  button {
-    margin-top: 10px;
-    padding: 6px 12px;
-    border: none;
-    background: #ff9933;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-  }
+body { font-family: Arial, Helvetica, sans-serif; background:#f7f3e9; margin:0; padding:20px; text-align:center; }
+h1 { margin:6px 0; }
+#money, #diamonds { font-size:20px; margin:6px 0; }
+#upgradeStatus { font-size:14px; color:#333; margin-bottom:12px; }
+.top-buttons { margin-bottom:12px; }
+button { padding:6px 10px; margin:0 6px; border-radius:6px; border:none; background:#ff9933; color:#fff; cursor:pointer; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:540px; margin:0 auto 20px; }
+.cell { height:150px; border:2px dashed #bbb; border-radius:12px; display:flex; align-items:center; justify-content:center; position:relative; font-size:28px; color:#bbb; cursor:pointer; background:#fff; }
+.cell.filled { border-style:solid; color:#111; cursor:default; }
+.burger-visual { display:flex; flex-direction:column; align-items:center; }
+.ingredient { width:70px; height:12px; border-radius:6px; margin:2px 0; }
+.bun { background:#d2a679; }
+.meat { background:#6b4c3b; }
+.cheese { background:#ffd633; }
+.tomato { background:#ff4c4c; }
+.lettuce { background:#7CFC00; }
+.pickle { background:#2e8b57; }
+.progress { position:absolute; left:8px; right:8px; bottom:8px; height:12px; background:#e6e6e6; border-radius:6px; overflow:hidden; }
+.progress-bar { height:100%; width:0%; background:#ff9933; }
+.time-left { position:absolute; left:0; right:0; bottom:26px; font-size:12px; }
+.popup { position:fixed; inset:0; display:none; background:rgba(0,0,0,0.55); align-items:center; justify-content:center; }
+.popup .box { background:#fff; padding:16px; border-radius:10px; width:340px; max-height:80vh; overflow:auto; text-align:left; }
+.option { border:1px solid #ddd; padding:10px; border-radius:8px; margin:8px 0; cursor:pointer; }
+.option:hover { background:#fafafa; }
+input { padding:6px; border-radius:6px; border:1px solid #ccc; width:170px; }
+.small { font-size:13px; color:#666; }
 </style>
 </head>
 <body>
-  <h1>🍔 Burger Tycoon</h1>
-  <div id="topBar">
-    <div id="money">$100</div>
-    <button id="settingsBtn" onclick="openSettings()">⚙️ Settings</button>
-  </div>
-  <div class="grid" id="grid"></div>
-
-  <!-- Burger Selection Popup -->
-  <div class="popup" id="popup">
-    <div class="popupContent">
-      <h2>Select a Burger</h2>
-      <div id="burgerOptions"></div>
-      <button onclick="closePopup()">Cancel</button>
-    </div>
-  </div>
-
-  <!-- Settings Popup -->
-  <div class="popup" id="settingsPopup">
-    <div class="popupContent">
-      <h2>Settings</h2>
-      <button onclick="resetProgress()">Reset Progress</button>
-      <div style="margin-top:15px;">
-        <input type="text" id="codeInput" placeholder="Enter code">
-        <button onclick="submitCode()">Submit</button>
-      </div>
-      <br>
-      <button onclick="closeSettings()">Close</button>
-    </div>
-  </div>
-
+<h1>🍔 Burger Tycoon</h1>
+<div id="money">$100</div>
+<div id="diamonds">💎 0</div>
+<div id="upgradeStatus">No upgrade active</div>
+<div class="top-buttons">
+<button id="btnUpgrades">Upgrades</button>
+<button id="btnSettings">Settings</button>
+</div>
+<div id="grid" class="grid"></div>
+<div id="popup" class="popup"><div class="box" id="popupBox"></div></div>
 <script>
 const burgers = [
-  {name:"Burger", price:100, reward:250, time:10, ingredients:["bun","meat","bun"]},
-  {name:"Cheeseburger", price:1000, reward:5000, time:30, ingredients:["bun","cheese","meat","bun"]},
-  {name:"Classic Burger", price:25000, reward:100000, time:60, ingredients:["bun","tomato","cheese","meat","lettuce","bun"]},
-  {name:"Double Burger", price:500000, reward:2000000, time:60, ingredients:["bun","meat","meat","bun"]},
-  {name:"Double Cheeseburger", price:10000000, reward:50000000, time:90, ingredients:["bun","cheese","meat","cheese","meat","bun"]},
-  {name:"Advanced Burger", price:250000000, reward:1000000000, time:120, ingredients:["bun","tomato","pickle","meat","cheese","lettuce","bun"]},
-  {name:"Triple Burger", price:5000000000, reward:25000000000, time:180, ingredients:["bun","meat","meat","meat","bun"]},
-  {name:"Triple Cheeseburger", price:100000000000, reward:500000000000, time:240, ingredients:["bun","cheese","meat","cheese","meat","cheese","meat","bun"]},
-  {name:"No Top Bun", price:1000000000000, reward:3000000000000, time:300, ingredients:["cheese","meat","bun"]}
+{name:"Burger", price:100, reward:250, time:10, ingredients:["bun","meat","bun"]},
+{name:"Cheeseburger", price:1000, reward:5000, time:30, ingredients:["bun","cheese","meat","bun"]},
+{name:"Classic Burger", price:25000, reward:100000, time:60, ingredients:["bun","tomato","cheese","meat","lettuce","bun"]},
+{name:"Double Burger", price:500000, reward:2000000, time:60, ingredients:["bun","meat","meat","bun"]},
+{name:"Double Cheeseburger", price:10000000, reward:50000000, time:90, ingredients:["bun","cheese","meat","cheese","meat","bun"]},
+{name:"Advanced Burger", price:250000000, reward:1000000000, time:120, ingredients:["bun","tomato","pickle","meat","cheese","lettuce","bun"]},
+{name:"Triple Burger", price:5000000000, reward:25000000000, time:180, ingredients:["bun","meat","meat","meat","bun"]},
+{name:"Triple Cheeseburger", price:100000000000, reward:500000000000, time:240, ingredients:["bun","cheese","meat","cheese","meat","cheese","meat","bun"]},
+{name:"No Top Bun", price:1000000000000, reward:3000000000000, time:300, ingredients:["cheese","meat","bun"]}
 ];
 
-let money = Number(localStorage.getItem("burgerMoney")) || 100;
-let gridData = JSON.parse(localStorage.getItem("burgerGrid")) || Array(9).fill(null);
-let currentCell = null;
+const upgradeList = [
+{name:"1.25x", mult:1.25, durationSec:300, cost:10},
+{name:"2x", mult:2, durationSec:300, cost:15},
+{name:"4x", mult:4, durationSec:300, cost:20}
+];
 
-function save() {
-  localStorage.setItem("burgerMoney", money);
-  localStorage.setItem("burgerGrid", JSON.stringify(gridData));
+const LS_KEYS = {money:'bt_money', diamonds:'bt_diamonds', grid:'bt_grid', diamondTimer:'bt_diamondTimer', activeUpgrade:'bt_activeUpgrade'};
+
+// New players always start with $100
+let savedMoney = localStorage.getItem(LS_KEYS.money);
+let money = savedMoney !== null ? Number(savedMoney) : 100;
+let diamonds = localStorage.getItem(LS_KEYS.diamonds) !== null ? Number(localStorage.getItem(LS_KEYS.diamonds)) : 0;
+let gridData = localStorage.getItem(LS_KEYS.grid) ? JSON.parse(localStorage.getItem(LS_KEYS.grid)) : Array(9).fill(null);
+let diamondTimer = localStorage.getItem(LS_KEYS.diamondTimer) !== null ? Number(localStorage.getItem(LS_KEYS.diamondTimer)) : 0;
+let activeUpgrade = localStorage.getItem(LS_KEYS.activeUpgrade) ? JSON.parse(localStorage.getItem(LS_KEYS.activeUpgrade)) : null;
+
+function saveAll(){
+  localStorage.setItem(LS_KEYS.money, money);
+  localStorage.setItem(LS_KEYS.diamonds, diamonds);
+  localStorage.setItem(LS_KEYS.grid, JSON.stringify(gridData));
+  localStorage.setItem(LS_KEYS.diamondTimer, diamondTimer);
+  localStorage.setItem(LS_KEYS.activeUpgrade, JSON.stringify(activeUpgrade));
 }
 
-function formatMoney(n) {
-  if (n < 1000) return "$" + n;
-  if (n < 1_000_000) return "$" + (n/1000).toFixed(1).replace(/\.0$/,"") + "K";
-  if (n < 1_000_000_000) return "$" + (n/1_000_000).toFixed(1).replace(/\.0$/,"") + "M";
-  if (n < 1_000_000_000_000) return "$" + (n/1_000_000_000).toFixed(1).replace(/\.0$/,"") + "B";
-  if (n < 1_000_000_000_000_000) return "$" + (n/1_000_000_000_000).toFixed(1).replace(/\.0$/,"") + "T";
-  return "$" + (n/1_000_000_000_000_000).toFixed(1).replace(/\.0$/,"") + "QD";
+function formatMoney(n){
+  if(n>=1e15)return '$'+(n/1e15).toFixed(2).replace(/\.00$/,'')+'QD';
+  if(n>=1e12)return '$'+(n/1e12).toFixed(2).replace(/\.00$/,'T');
+  if(n>=1e9)return '$'+(n/1e9).toFixed(2).replace(/\.00$/,'B');
+  if(n>=1e6)return '$'+(n/1e6).toFixed(2).replace(/\.00$/,'M');
+  if(n>=1e3)return '$'+(n/1e3).toFixed(2).replace(/\.00$/,'K');
+  return '$'+Math.round(n);
 }
 
-function updateMoney() {
-  document.getElementById("money").innerText = formatMoney(money);
-  save();
-}
+const gridEl=document.getElementById('grid'), moneyEl=document.getElementById('money'), diamondsEl=document.getElementById('diamonds'), upgradeStatusEl=document.getElementById('upgradeStatus'), popup=document.getElementById('popup'), popupBox=document.getElementById('popupBox');
+document.getElementById('btnUpgrades').addEventListener('click',()=>openPopup('upgrades'));
+document.getElementById('btnSettings').addEventListener('click',()=>openPopup('settings'));
 
-function createIngredient(ing) {
-  const div = document.createElement("div");
-  div.className = "ingredient " + ing;
-  return div;
-}
-
-function renderGrid() {
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  gridData.forEach((cell, i) => {
-    const div = document.createElement("div");
-    div.className = "cell" + (cell ? " filled" : "");
-    if (!cell) {
-      div.innerText = "+";
-      div.onclick = () => { openPopup(i); };
-    } else {
-      const vis = document.createElement("div");
-      vis.className = "burger-visual";
-      cell.ingredients.forEach(ing => vis.appendChild(createIngredient(ing)));
-      div.appendChild(vis);
-
-      const timeLabel = document.createElement("div");
-      timeLabel.className = "time-left";
-      timeLabel.innerText = cell.remaining + "s";
-      div.appendChild(timeLabel);
-
-      const prog = document.createElement("div");
-      prog.className = "progress";
-      const bar = document.createElement("div");
-      bar.className = "progress-bar";
-      bar.style.width = ((cell.time - cell.remaining) / cell.time * 100) + "%";
-      prog.appendChild(bar);
-      div.appendChild(prog);
+function render(){
+  moneyEl.textContent=formatMoney(money);
+  diamondsEl.textContent='💎 '+diamonds;
+  if(activeUpgrade && activeUpgrade.expiresAt){
+    let r = Math.max(0, (activeUpgrade.expiresAt - Date.now())/1000);
+    if(r<=0){ activeUpgrade=null; }
+    else { upgradeStatusEl.textContent=`Upgrade: ${activeUpgrade.mult}x speed — ${Math.floor(r/60)}m ${Math.ceil(r%60)}s`; }
+  }
+  if(!activeUpgrade){ upgradeStatusEl.textContent='No upgrade active'; }
+  
+  gridEl.innerHTML='';
+  gridData.forEach((cell,i)=>{
+    const c=document.createElement('div'); c.className='cell'+(cell?' filled':'');
+    if(!cell){ c.textContent='+'; c.addEventListener('click',()=>openPopup('burger',i)); }
+    else{
+      const vis=document.createElement('div'); vis.className='burger-visual';
+      cell.ingredients.forEach(ing=>{ const ingEl=document.createElement('div'); ingEl.className='ingredient '+ing; vis.appendChild(ingEl); });
+      c.appendChild(vis);
+      const timeLabel=document.createElement('div'); timeLabel.className='time-left'; timeLabel.textContent=Math.ceil(cell.remaining)+'s'; c.appendChild(timeLabel);
+      const prog=document.createElement('div'); prog.className='progress'; const bar=document.createElement('div'); bar.className='progress-bar'; bar.style.width=Math.max(0,Math.min(100,((cell.time-cell.remaining)/cell.time)*100))+'%'; prog.appendChild(bar); c.appendChild(prog);
     }
-    grid.appendChild(div);
+    gridEl.appendChild(c);
   });
 }
 
-function tick() {
-  gridData.forEach((cell, i) => {
-    if (cell) {
-      cell.remaining--;
-      if (cell.remaining <= 0) {
-        money += cell.reward;
-        updateMoney();
-        gridData[i] = null; // burger disappears
-      }
-    }
-  });
-  renderGrid();
-}
-
-function openPopup(i) {
-  currentCell = i;
-  const options = document.getElementById("burgerOptions");
-  options.innerHTML = "";
-  burgers.forEach(b => {
-    const opt = document.createElement("div");
-    opt.className = "burger-option";
-    opt.innerHTML = `<b>${b.name}</b><br>Cost: ${formatMoney(b.price)}<br>Reward: ${formatMoney(b.reward)}<br>Time: ${b.time}s`;
-    opt.onclick = () => { buyBurger(i, b); };
-    options.appendChild(opt);
-  });
-  document.getElementById("popup").style.display = "flex";
-}
-
-function closePopup() {
-  document.getElementById("popup").style.display = "none";
-}
-
-function buyBurger(i, b) {
-  if (money >= b.price) {
-    money -= b.price;
-    updateMoney();
-    gridData[i] = { ...b, remaining: b.time };
-    closePopup();
-    renderGrid();
-  } else {
-    alert("Not enough money!");
+function openPopup(type,cellIndex=null){
+  popupBox.innerHTML='';
+  if(type==='burger'){
+    const h=document.createElement('div'); h.innerHTML='<h3>Select a Burger</h3>'; popupBox.appendChild(h);
+    burgers.forEach(b=>{
+      const opt=document.createElement('div'); opt.className='option';
+      opt.innerHTML=`<strong>${b.name}</strong><div class="small">Cost: ${formatMoney(b.price)} • Reward: ${formatMoney(b.reward)} • Time: ${b.time}s</div>`;
+      opt.addEventListener('click',()=>{ buyBurger(cellIndex,b); closePopup(); });
+      popupBox.appendChild(opt);
+    });
+    addCloseButton();
+  } else if(type==='upgrades'){
+    const h=document.createElement('div'); h.innerHTML='<h3>Upgrades</h3>'; popupBox.appendChild(h);
+    upgradeList.forEach(u=>{
+      const opt=document.createElement('div'); opt.className='option';
+      opt.innerHTML=`<strong>${u.name}x speed</strong><div class="small">${(u.durationSec/60)|0} minutes • Cost: ${u.cost} 💎</div>`;
+      opt.addEventListener('click',()=>buyUpgrade(u));
+      popupBox.appendChild(opt);
+    });
+    addCloseButton();
+  } else if(type==='settings'){
+    const h=document.createElement('div'); h.innerHTML='<h3>Settings</h3>'; popupBox.appendChild(h);
+    const resetBtn=document.createElement('button'); resetBtn.textContent='Reset Progress'; resetBtn.addEventListener('click',resetProgress); popupBox.appendChild(resetBtn);
+    const codeDiv=document.createElement('div'); codeDiv.style.marginTop='8px'; codeDiv.innerHTML='Enter Code: '; const codeInput=document.createElement('input'); codeInput.id='codeInput'; codeInput.placeholder='code'; codeInput.style.marginLeft='8px'; codeDiv.appendChild(codeInput); popupBox.appendChild(codeDiv);
+    const codeBtn=document.createElement('button'); codeBtn.textContent='Submit Code'; codeBtn.style.display='inline-block'; codeBtn.style.marginTop='8px'; codeBtn.addEventListener('click',()=>submitCode(codeInput.value)); popupBox.appendChild(codeBtn);
+    const remBtn=document.createElement('button'); remBtn.textContent='Remove Upgrade'; remBtn.style.marginTop='10px'; remBtn.addEventListener('click',()=>{ activeUpgrade=null; saveAll(); render(); alert('Upgrade removed'); }); popupBox.appendChild(remBtn);
+    addCloseButton();
   }
+  popup.style.display='flex';
 }
 
-function openSettings() {
-  document.getElementById("settingsPopup").style.display = "flex";
-}
-function closeSettings() {
-  document.getElementById("settingsPopup").style.display = "none";
-}
-function resetProgress() {
-  if (confirm("Are you sure you want to reset progress?")) {
-    money = 100;
-    gridData = Array(9).fill(null);
-    updateMoney();
-    renderGrid();
-    closeSettings();
-  }
-}
-function submitCode() {
-  const code = document.getElementById("codeInput").value;
-  if (code === "5933") {
-    money += 1_000_000_000_000_000; // 1 Quadrillion
-    updateMoney();
-    alert("Code accepted! You got $1QD!");
-  } else {
-    alert("Invalid code!");
-  }
-  document.getElementById("codeInput").value = "";
+function closePopup(){popup.style.display='none';}
+function addCloseButton(){ const b=document.createElement('button'); b.textContent='Close'; b.style.display='block'; b.style.marginTop='10px'; b.addEventListener('click',closePopup); popupBox.appendChild(b); }
+
+function buyBurger(index,b){
+  if(index===null || gridData[index]){ alert('Cell occupied'); return; }
+  if(money<b.price){ alert('Not enough money'); return; }
+  money-=b.price;
+  gridData[index]={name:b.name, price:b.price, reward:b.reward, time:b.time, ingredients:b.ingredients.slice(), remaining:b.time};
+  saveAll(); render();
 }
 
-setInterval(tick, 1000);
-updateMoney();
-renderGrid();
+function buyUpgrade(u){
+  if(activeUpgrade && activeUpgrade.expiresAt>Date.now()){ alert('Upgrade active'); return; }
+  if(diamonds<u.cost){ alert('Not enough 💎'); return; }
+  diamonds-=u.cost;
+  activeUpgrade={mult:u.mult, expiresAt:Date.now()+u.durationSec*1000};
+  saveAll(); render(); closePopup(); alert(`${u.name}x speed activated`);
+}
+
+function resetProgress(){
+  if(!confirm('Reset all progress?')) return;
+  money=100; diamonds=0; gridData=Array(9).fill(null); diamondTimer=0; activeUpgrade=null;
+  saveAll(); render(); closePopup();
+}
+
+function submitCode(c){
+  if(c==='5933'){money+=1e15; alert('Code accepted: +$1QD');}
+  else if(c==='7667'){diamonds+=100; alert('Code accepted: +100 💎');}
+  else{alert('Invalid code');}
+  saveAll(); render(); closePopup();
+}
+
+let lastTick=Date.now();
+function gameTick(){
+  const now=Date.now();
+  let delta=(now-lastTick)/1000; if(delta<=0){lastTick=now; return;} if(delta>10) delta=10; lastTick=now;
+  diamondTimer+=delta; while(diamondTimer>=300){ diamonds+=1; diamondTimer-=300; }
+  if(activeUpgrade && activeUpgrade.expiresAt<=now) activeUpgrade=null;
+  const speed = activeUpgrade ? activeUpgrade.mult : 1;
+  for(let i=0;i<gridData.length;i++){
+    const cell=gridData[i]; if(!cell) continue;
+    cell.remaining -= delta*speed;
+    if(cell.remaining<=0){ money+=cell.reward; gridData[i]=null; }
+  }
+  saveAll(); render();
+}
+setInterval(gameTick,1000); render(); setInterval(saveAll,5000); window.addEventListener('beforeunload',saveAll);
 </script>
 </body>
 </html>
